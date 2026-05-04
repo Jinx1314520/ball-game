@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>合成小球大作战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: none;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        h1 {
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        #score {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        #gameArea {
+            width: 90vw;
+            height: 70vh;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        #adButton {
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+    </style>
+</head>
+<body>
+    <h1>合成小球大作战</h1>
+    <div id="score">分数: 0</div>
+    <div id="gameArea"></div>
+    <button id="adButton" onclick="watchAd()">看广告得小球</button>
+
+    <script>
+        const gameArea = document.getElementById('gameArea');
+        const scoreDisplay = document.getElementById('score');
+        let score = 0;
+        let balls = [];
+
+        // 生成随机颜色
+        function getRandomColor() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9', '#fd79a8', '#a29bfe'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // 创建小球
+        function createBall(x, y, value = 1) {
+            const ball = document.createElement('div');
+            ball.className = 'ball';
+            ball.style.left = x + 'px';
+            ball.style.top = y + 'px';
+            ball.style.background = getRandomColor();
+            ball.textContent = value;
+            ball.dataset.value = value;
+            
+            // 触摸拖动
+            let startX, startY, initialX, initialY;
+            ball.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                initialX = ball.offsetLeft;
+                initialY = ball.offsetTop;
+            });
+            
+            ball.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const moveX = touch.clientX - startX;
+                const moveY = touch.clientY - startY;
+                ball.style.left = (initialX + moveX) + 'px';
+                ball.style.top = (initialY + moveY) + 'px';
+            });
+            
+            ball.addEventListener('touchend', () => {
+                checkMerge(ball);
+            });
+            
+            gameArea.appendChild(ball);
+            balls.push(ball);
+        }
+
+        // 检查合并
+        function checkMerge(movedBall) {
+            const movedRect = movedBall.getBoundingClientRect();
+            for (let ball of balls) {
+                if (ball === movedBall) continue;
+                const ballRect = ball.getBoundingClientRect();
+                if (
+                    movedRect.left < ballRect.right &&
+                    movedRect.right > ballRect.left &&
+                    movedRect.top < ballRect.bottom &&
+                    movedRect.bottom > ballRect.top &&
+                    movedBall.dataset.value === ball.dataset.value
+                ) {
+                    // 合并
+                    const newValue = parseInt(movedBall.dataset.value) + 1;
+                    ball.dataset.value = newValue;
+                    ball.textContent = newValue;
+                    ball.style.width = (60 + newValue * 10) + 'px';
+                    ball.style.height = (60 + newValue * 10) + 'px';
+                    movedBall.remove();
+                    balls = balls.filter(b => b !== movedBall);
+                    score += newValue * 10;
+                    scoreDisplay.textContent = '分数: ' + score;
+                    break;
+                }
+            }
+        }
+
+        // 看广告得小球（后续替换为真实广告代码）
+        function watchAd() {
+            alert('广告播放成功！获得一个新小球！');
+            createBall(
+                Math.random() * (gameArea.clientWidth - 60),
+                Math.random() * (gameArea.clientHeight - 60)
+            );
+        }
+
+        // 初始化生成两个小球
+        createBall(50, 50);
+        createBall(200, 200);
+    </script>
+</body>
+</html>
+
